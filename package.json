@@ -1,0 +1,52 @@
+{
+  "name": "lantern-and-loam",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Lantern & Loam - an original highland farming-life sim",
+  "license": "MIT",
+  "homepage": "https://djjjnabba.github.io/lantern-and-loam/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DJJJNabba/lantern-and-loam.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DJJJNabba/lantern-and-loam/issues"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "bake": "vite-node tools/bake-atlas.ts",
+    "bake:check": "vite-node tools/bake-atlas.ts --check",
+    "build": "npm run bake && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:fast": "vitest run --exclude \"tests/qa/**\" --exclude \"tests/integration/**\"",
+    "shot": "tsx tools/shot.ts",
+    "vn": "vite-node",
+    "host": "tsx server/host.ts",
+    "validate": "vite-node tools/validate.ts",
+    "check": "vite-node tools/check.ts",
+    "check:full": "vite-node tools/check.ts -- --full",
+    "smoke": "tsx tools/smoke/run.ts --dist dist",
+    "perf": "tsx tools/smoke/perf.ts --dist dist",
+    "privacy": "tsx tools/release/privacy-scan.ts dist",
+    "coverage": "vite-node tools/coverage.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "playwright-core": "^1.65.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-node": "^6.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  }
+}

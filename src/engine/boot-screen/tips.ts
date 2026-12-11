@@ -1,0 +1,23 @@
+/** One-line loading tips, in the valley's voice. Original text; keep each under ~90 characters. */
+export const TIPS: readonly string[] = [
+  'Tea leaves picked in morning mist steep sweeter than any bought in town.',
+  'A lantern left lit by the gate tells the night creatures to mind their manners.',
+  'Water your terraces before the sun clears the ridge; the soil drinks deeper then.',
+  'When the mist sits low on the paddies, the fish rise close to the bank.',
+  'Villagers remember the small things: a warm cup, a kind word, a gift they love.',
+  'Old stone terraces crumble slowly. A little care each season keeps them standing.',
+  'Spent tea leaves make good compost. Nothing on a farm is truly wasted.',
+  'Every great lantern you rekindle pushes the mist a little further from the valley.',
+  'Rainy days are for mending, brewing and visiting neighbours by the kettle fire.',
+  'Crops planted along the flume never go thirsty, even in the dry weeks of summer.',
+  'Every rumour in the valley passes through the teahouse sooner or later.',
+  'Paper lanterns glow brightest on foggy nights, when the light has something to hold.',
+  'A seed in good loam asks only for water, patience and a little sunlight.',
+  'If you hear soft bells in the cedars after dark, follow them carefully, and not too far.',
+  'Dry your harvest on racks under the eaves; mist ruins anything left on the ground.',
+  'Rest when the moon is high. A farmer who never sleeps grows nothing but tired.',
+  'The market cart pays best for goods made with care: aged, dried, brewed or pressed.',
+  'Mushrooms like the damp shade beneath old cedars. Look there after rain.',
+  'Lanterns are lit together. Neighbours are glad to help if you only ask.',
+  'Each season leaves something behind: a story, a seed, a friend, a lantern relit.',
+];

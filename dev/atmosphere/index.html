@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Atmosphere time-lapse - Lantern &amp; Loam</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; background: #1a1423; color: #f0e6c8; font: 12px monospace; }
+      #game { display: block; width: 960px; height: 540px; image-rendering: pixelated; }
+      #sheet { display: none; }
+      body.sheet #game { position: fixed; left: -4000px; top: 0; }
+      body.sheet #sheet { display: block; }
+      #hud { position: fixed; left: 8px; top: 548px; white-space: pre; }
+      body.sheet #hud { display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <canvas id="sheet"></canvas>
+    <div id="hud"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

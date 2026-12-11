@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sprite browser — Lantern &amp; Loam</title>
+  <style>
+    :root { --bg: #17131f; --panel: #221c30; --line: #3d3352; --text: #efe6cf; --dim: #9d8fc0; --acc: #f8a830; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 ui-monospace, Consolas, Menlo, monospace; }
+    header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    header input[type=search] { flex: 1 1 220px; min-width: 160px; padding: 6px 8px; background: #120f19; color: var(--text); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+    header select, header button { padding: 5px 6px; background: #120f19; color: var(--text); border: 1px solid var(--line); border-radius: 4px; font: inherit; cursor: pointer; }
+    header button.on { border-color: var(--acc); color: var(--acc); }
+    header label { color: var(--dim); }
+    #chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+    #chips button { padding: 2px 8px; background: transparent; color: var(--dim); border: 1px solid var(--line); border-radius: 10px; font: inherit; cursor: pointer; }
+    #chips button.on { color: var(--acc); border-color: var(--acc); }
+    main { display: flex; min-height: calc(100% - 90px); }
+    #grid { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; align-content: flex-start; align-items: flex-start; }
+    .card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; max-width: 100%; }
+    .card:hover, .card.sel { border-color: var(--acc); }
+    .card canvas { image-rendering: pixelated; display: block; }
+    .card .id { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card .meta { color: var(--dim); font-size: 11px; }
+    #detail { width: min(460px, 45vw); border-left: 1px solid var(--line); padding: 12px; overflow: auto; position: sticky; top: 90px; max-height: calc(100vh - 90px); }
+    #detail h2 { font-size: 14px; margin: 0 0 6px; word-break: break-all; }
+    #detail .frames { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    #detail .frames div { text-align: center; color: var(--dim); font-size: 11px; }
+    #detail pre { white-space: pre-wrap; color: var(--dim); font-size: 11px; }
+    #detail button { margin: 2px; padding: 2px 6px; background: #120f19; color: var(--text); border: 1px solid var(--line); border-radius: 4px; font: inherit; cursor: pointer; }
+    #detail button.on { color: var(--acc); border-color: var(--acc); }
+    #errors { color: #ff9a8a; padding: 0 12px; white-space: pre-wrap; }
+    @media (max-width: 760px) { main { flex-direction: column; } #detail { width: auto; position: static; max-height: none; border-left: 0; border-top: 1px solid var(--line); } }
+  </style>
+</head>
+<body>
+  <header>
+    <b>Sprites</b>
+    <input id="q" type="search" placeholder="filter ids (space = AND, e.g. 'item tea')" />
+    <label>row <select id="row"></select></label>
+    <label>bg <select id="bg"><option>checker</option><option>grass</option><option>dirt</option><option>dark</option><option>paper</option></select></label>
+    <label>zoom <select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
+    <button id="play" class="on" title="animate sprites with several frames">▶ anim</button>
+    <span id="count" style="color: var(--dim)"></span>
+  </header>
+  <div id="chips"></div>
+  <div id="errors"></div>
+  <main>
+    <div id="grid"></div>
+    <aside id="detail"><span style="color: var(--dim)">Click a sprite for its frames, anims and meta.</span></aside>
+  </main>
+  <script type="module" src="./sprites.ts"></script>
+</body>
+</html>

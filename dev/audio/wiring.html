@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audio Wiring Mix</title>
+  <style>
+    :root { --bg: #1d1a17; --ink: #efe4cf; --dim: #a8987f; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.4 ui-monospace, monospace; padding: 16px; }
+    canvas { width: 100%; max-width: 1060px; height: 260px; background: #110f0d; display: block; margin-top: 8px; }
+    pre { white-space: pre-wrap; color: var(--dim); }
+  </style>
+</head>
+<body>
+  <div id="status">Rendering scene timelines through the real engine (offline)...</div>
+  <canvas id="wave" width="1060" height="260"></canvas>
+  <pre id="out"></pre>
+  <script type="module" src="./wiring-page.ts"></script>
+</body>
+</html>

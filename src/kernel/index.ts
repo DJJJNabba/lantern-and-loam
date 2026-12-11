@@ -1,0 +1,20 @@
+/** Public entry of the kernel. Gameplay code normally needs only `@/core` + `game`; these are for providers, tools and tests. */
+import './augment';
+export type { ConditionResolvers, TouchInfo } from './augment';
+export { Session, type SessionStateName, type StartNewOpts } from './session';
+export type { TouchPoint, TouchPhase } from './input/input';
+export { createKernel, kernelOf, type Kernel, type KernelOptions } from './kernel';
+export { Inventory, storeSlots, stackLimit, canMerge, matches, type InventoryAccessor, type ItemLookup, type Slots } from './inventory';
+export type { NetTransport, NetControl, NetStatus, PeerInfo, SignalTarget } from './net';
+export type { StatePatch, StateSnapshot, StateSnapshotEntry } from './state/types';
+export type { StateHub } from './state/hub';
+export { DEFAULT_ATMOSPHERE, FIXED_DT, MAX_STEPS, MAX_FRAME_DT } from './loop';
+export { formatTime, dayIndexOf, normalizeMinutes, REAL_SECONDS_PER_TICK, MINUTES_PER_TICK } from './clock';
+export { Platform } from './platform';
+export { Perf, type PerfReport, type HookTiming, type Percentiles } from './perf';
+export type { KernelAction } from './input/bindings';
+export { Rng, hashString } from './rng';
+export { DEFAULT_BINDINGS, INPUT_ACTIONS, HOTBAR_KEYS } from './input/bindings';
+export { MemoryBackend, type SaveBackend } from './save/backends';
+export { SAVE_VERSION, SaveError, parseSaveFile, type SaveFile, type SessionState, type BeforeStartHook, type StartKind } from './save/save';
+export type { KernelError } from './errors';
