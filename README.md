@@ -38,8 +38,8 @@ is saved in your browser, and you can export it to a file from the Load screen.
 **On a phone or tablet:** open the same link and turn the device sideways. *Add to Home Screen* makes it open
 full-screen like an app.
 
-**With friends:** on the title screen one of you picks **Together → Host** and gets a four-letter room code and an
-invite link; up to three friends pick **Together → Join** and type the code, or just open the link. It works from
+**With friends:** on the title screen one of you picks **Play Together → Host** and gets a four-letter room code and an
+invite link; up to three friends pick **Play Together → Join** and type the code, or just open the link. It works from
 the same page, on any mix of computers, tablets and phones. A small free relay passes the messages between you; if
 it has reached its limit for the day, co-op waits until midnight UTC and single-player carries on.
 
@@ -120,8 +120,8 @@ npm run host      # http://localhost:8080/
 The hosted page already does co-op. To run your own, for a LAN party or your own server:
 
 1. One person runs `npm run build && npm run host` and everyone opens the address it prints.
-2. The host picks **Together → Host** and gets a four-letter room code.
-3. Friends pick **Together → Join** and type the code.
+2. The host picks **Play Together → Host** and gets a four-letter room code.
+3. Friends pick **Play Together → Join** and type the code.
 
 The world, the money and the quests are shared; each player keeps their own backpack, energy, skills and friendships.
 Playing over the internet, reverse proxies, Docker, limits, and the Cloudflare relay that serves the hosted page

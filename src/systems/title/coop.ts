@@ -19,7 +19,7 @@ import { bakePortrait } from '@/art/portraits/player';
 import { initialAvatar, type AvatarState } from '@/engine/players';
 import { kernelOf } from '@/kernel';
 import type { Profile, TitleCtx } from './ctx';
-import { PRONOUN_SETS, asPronoun, cleanName, inviteLink, readableNetError, type Pronoun, type PronounSet } from './format';
+import { PRONOUN_SETS, asPronoun, cleanName, HOSTED_RELAY, inviteLink, readableNetError, type Pronoun, type PronounSet } from './format';
 import { toLook } from './look-editor';
 import { pageBase, copyText, shareLink } from './platform';
 import { hostRoom, quitToTitle, sessionOf } from './session';
@@ -233,7 +233,7 @@ export function installCoop(game: Game, ctx: TitleCtx): CoopApi {
         f.text(url, a.x + cw, y + bh + 5, { font: 'small', color: 'ink.1' });
         y += 36;
       }
-      if (host) { f.text('Same Wi-Fi? Friends open the Network address the host’s game server printed, then type the code.', a.x, y, { font: 'small', color: 'ink.1', wrap: a.w - 4 }); y += 16; }
+      if (host) { f.text(HOSTED_RELAY ? 'Friends open this same page, choose Play Together, then Join, and type the code. Or send them the link.' : 'Same Wi-Fi? Friends open the Network address the host’s game server printed, then type the code.', a.x, y, { font: 'small', color: 'ink.1', wrap: a.w - 4 }); y += 16; }
       // players
       const list = [{ id: net.localId, name: avatarName(net.localId), ping: 0, me: true }, ...net.peers.map((p) => ({ id: p.id, name: avatarName(p.id) || p.name, ping: p.ping, me: false }))];
       const rowH = 26;

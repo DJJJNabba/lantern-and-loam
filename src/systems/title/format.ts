@@ -135,6 +135,12 @@ export function inviteLink(origin: string, path: string, code: string): string {
   return `${origin}${path || '/'}?net=join&room=${code}`;
 }
 
+/**
+ * True in a build that was given a hosted co-op relay (`VITE_RELAY_URL`, docs/HOSTING.md §3): players are on a public
+ * page, not on the host's own game server, so hints about Wi-Fi and server addresses would mislead them.
+ */
+export const HOSTED_RELAY = !!import.meta.env?.VITE_RELAY_URL;
+
 /** Turn a network error into a sentence a player can act on. */
 export function readableNetError(e: unknown): string {
   const m = String((e as Error)?.message ?? e ?? '').trim();
@@ -142,8 +148,11 @@ export function readableNetError(e: unknown): string {
   if (/no_room|not found|no such room|unknown room/i.test(m)) return 'No game with that code. Check the letters with your host.';
   if (/full/i.test(m)) return 'That farm is full (4 players).';
   if (/version/i.test(m)) return 'Your game and the host’s game are different versions. Reload both.';
-  if (/timeout|timed out/i.test(m)) return 'The host did not answer in time. Are you on the same network?';
-  if (/websocket|connect|network|refused|ECONN|failed to fetch/i.test(m)) return 'Could not reach the co-op relay. Is the host’s game server running?';
+  if (/timeout|timed out/i.test(m)) return HOSTED_RELAY ? 'The host did not answer in time. Is their game still open?' : 'The host did not answer in time. Are you on the same network?';
+  if (/websocket|connect|network|refused|ECONN|failed to fetch/i.test(m)) {
+    return HOSTED_RELAY ? 'Could not reach the co-op server. It may be busy, or at its limit for today. Try again in a minute.'
+      : 'Could not reach the co-op relay. Is the host’s game server running?';
+  }
   return m.replace(/^\[\w+\]\s*/, '');
 }
 
