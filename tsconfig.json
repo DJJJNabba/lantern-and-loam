@@ -15,5 +15,5 @@
     "noEmit": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "tools", "server", "dev", "tests", "vite.config.ts"]
+  "include": ["src", "tools", "server", "dev", "tests", "vite.config.ts", "relay-worker/conformance.ts"]
 }

@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lantern-and-loam-relay",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-06-01",
+  "send_metrics": false,
+  // One Durable Object per co-op room. SQLite-backed classes are the kind the free plan allows.
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "RelayRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayRoom"] }],
+  // Pages that may open co-op sockets, comma-separated. A fork changes this to its own site; "*" allows any.
+  "vars": { "ALLOWED_ORIGINS": "https://djjjnabba.github.io" }
+}

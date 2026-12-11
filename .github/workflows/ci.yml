@@ -29,3 +29,5 @@ jobs:
         run: npm run test:fast
       - name: Production build
         run: npm run build
+      - name: Typecheck the hosted relay (relay-worker/)
+        run: npm ci --prefix relay-worker && npx tsc -p relay-worker

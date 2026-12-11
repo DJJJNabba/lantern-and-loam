@@ -32,6 +32,9 @@ jobs:
         run: npm run build
         env:
           BASE: /${{ github.event.repository.name }}/
+          # Address of the hosted co-op relay (relay-worker/), e.g. wss://name.example.workers.dev/relay.
+          # Set it as a repository variable; without it the page is single-player only.
+          VITE_RELAY_URL: ${{ vars.RELAY_URL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

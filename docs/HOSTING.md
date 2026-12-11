@@ -11,7 +11,8 @@ save. Single-player needs no server at all once built.
 |---|---|---|
 | Play and test while developing (with co-op) | `npm run dev` | Node, the repo |
 | Real hosting: built game + co-op on one port | `npm run build && npm run host` | Node, the repo (or `dist/` + `server/`) |
-| Single-player only, any web host | `npm run build`, upload `dist/` | any static file host |
+| Any web host, single-player | `npm run build`, upload `dist/` | any static file host |
+| Any web host, with co-op | the same, plus the hosted relay in `relay-worker/` (§3) | a free Cloudflare account |
 
 Requirements: Node 22.12 or newer (Node 20.19+ is enough to build and host; the test runner needs 22.12+).
 
@@ -156,12 +157,13 @@ WantedBy=multi-user.target
 `sudo systemctl enable --now lantern-loam`. With PM2 instead:
 `PORT=8080 pm2 start server/host.ts --name lantern-loam --node-args="--experimental-strip-types"` (untested).
 
-## 3. Static hosting (single-player only)
+## 3. Static hosting
 
 `npm run build` writes a self-contained static site to `dist/` (about 8 MB): `index.html`, `assets/` (hashed JS),
 `atlas/` (the prebaked sprite atlas), icons and the web manifest. Upload `dist/` to any static host (GitHub Pages, Netlify, an S3
-bucket, a plain nginx `root`). Co-op needs the relay, so on a static host the *Together* screens cannot connect; solo
-play, saving and export/import work fully. Serve `.webmanifest` as `application/manifest+json` if your host lets you.
+bucket, a plain nginx `root`). Solo play, saving and export/import work fully. Co-op needs the relay, which a static
+host cannot run: give the build the address of a hosted one (below), or the *Together* screens cannot connect. Serve
+`.webmanifest` as `application/manifest+json` if your host lets you.
 
 **Sub-path hosting (base path).** By default the build expects to live at the site root. For
 `https://example.com/lantern/`, set `BASE` when building (`vite.config.ts` reads it):
@@ -175,6 +177,29 @@ atlas loader uses `import.meta.env.BASE_URL`; the manifest uses relative icon pa
 **GitHub Pages.** This repository deploys itself that way: `.github/workflows/pages.yml` builds with
 `BASE=/<repository name>/` on every push to `main` and publishes `dist/`. A fork gets its own copy by enabling
 *Settings → Pages → Source: GitHub Actions*.
+
+### Co-op on a static host: the hosted relay
+
+`relay-worker/` is the same relay as `server/relay.ts`, written for Cloudflare Workers: each room is one Durable
+Object that forwards frames between a host and up to three guests. It stores nothing. The free Cloudflare plan runs
+it, with no card. Setting it up takes three steps ([relay-worker/README.md](../relay-worker/README.md) has the detail):
+
+1. In `relay-worker/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the address of your site (`https://name.github.io`).
+2. `cd relay-worker && npm install && npx wrangler login && npx wrangler deploy`. It prints the relay's address,
+   `https://lantern-and-loam-relay.<your-subdomain>.workers.dev`.
+3. Build the game with that address: `VITE_RELAY_URL=wss://lantern-and-loam-relay.<your-subdomain>.workers.dev/relay
+   npm run build`. For GitHub Pages, set it once as the repository variable `RELAY_URL`
+   (`gh variable set RELAY_URL --body wss://.../relay`) and re-run the Pages workflow.
+
+A build with a relay address uses it for every co-op connection; without one it uses `<same origin>/relay`. The
+`relay=` URL parameter overrides both.
+
+What the free plan covers: two players send about 35 messages a second between them (measured), and four players
+about 130 (estimated from that, since the host sends to each guest). Cloudflare's pricing counts 20 incoming
+messages as one request and allows 100,000 requests and 13,000 GB-seconds of running time a day. That comes to
+roughly 15 hours of two-player rooms or 4 hours of four-player rooms a day, and never more than 28 hours of busy
+rooms in total. A host waiting alone for friends costs nothing. Past a daily limit, new co-op connections fail until
+00:00 UTC; single-player is not affected. The paid plan (5 USD a month) lifts the limits.
 
 ## 4. Where saves live
 
@@ -198,8 +223,9 @@ generated in the browser from code. Network traffic is limited to the game's own
 
 - `GET` of the game files and of `atlas/manifest.json` + `atlas/p*.bin` (the sprite atlas, `fetch` in
   `src/engine/sprites/prebaked.ts`);
-- a WebSocket to `<same origin>/relay`, opened only when you host or join a co-op game (`src/net/ws-connector.ts`),
-  or to the address given in a `relay=` URL parameter.
+- a WebSocket to the co-op relay, opened only when you host or join a co-op game (`src/net/ws-connector.ts`):
+  `<same origin>/relay`, or the relay address the build was given (`VITE_RELAY_URL`, §3), or the address in a
+  `relay=` URL parameter. The relay forwards game messages between the players of a room and stores none of them.
 
 How this was verified (re-check with `npx vite-node tools/check.ts`, whose smoke test fails on any request that leaves
 the page's origin):

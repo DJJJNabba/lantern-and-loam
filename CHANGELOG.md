@@ -2,6 +2,14 @@
 
 All notable changes to Lantern & Loam. Versions follow `package.json`.
 
+## Unreleased
+
+- Co-op from a static host: `relay-worker/` is the relay as a Cloudflare Worker (one Durable Object per room, free
+  plan), and a build can be given a relay address (`VITE_RELAY_URL`), so the GitHub Pages copy can host and join
+  games. A protocol conformance script runs against both relays.
+- A quiet co-op link now pings the relay every 25 seconds, so a host waiting for friends is not dropped by a router
+  or proxy, and a dead connection is noticed.
+
 ## 0.1.0 (2026-12-11, first public release)
 
 The first complete pass over every pillar of the design ([docs/GDD.md §2](docs/GDD.md#2-design-pillars)). Counts are

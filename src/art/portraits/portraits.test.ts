@@ -20,7 +20,7 @@ describe('portraits', () => {
       const differs = (a: Uint8Array, c: Uint8Array): boolean => a.some((v, k) => v !== c[k]);
       for (let i = 1; i < 6; i++) expect(differs(b.frames[0].idx, b.frames[i].idx)).toBe(true);
     }
-  });
+  }, 30_000);   // bakes 168 portrait frames: about 2.5 s alone, more than the default 5 s on a busy machine
 
   it('player sheet holds every preset; bakePortrait accepts a free-text CharacterLook', () => {
     const p = players[0].bake();
