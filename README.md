@@ -38,8 +38,10 @@ is saved in your browser, and you can export it to a file from the Load screen.
 **On a phone or tablet:** open the same link and turn the device sideways. *Add to Home Screen* makes it open
 full-screen like an app.
 
-**With friends:** co-op needs a small relay server, which the hosted page does not have. One of you runs the game
-locally (two commands, [below](#run-it-yourself)) and the others join with a four-letter room code.
+**With friends:** on the title screen one of you picks **Together → Host** and gets a four-letter room code and an
+invite link; up to three friends pick **Together → Join** and type the code, or just open the link. It works from
+the same page, on any mix of computers, tablets and phones. A small free relay passes the messages between you; if
+it has reached its limit for the day, co-op waits until midnight UTC and single-player carries on.
 
 ## What is in it
 
@@ -115,12 +117,15 @@ npm run host      # http://localhost:8080/
 
 ### Playing together
 
+The hosted page already does co-op. To run your own, for a LAN party or your own server:
+
 1. One person runs `npm run build && npm run host` and everyone opens the address it prints.
 2. The host picks **Together → Host** and gets a four-letter room code.
 3. Friends pick **Together → Join** and type the code.
 
 The world, the money and the quests are shared; each player keeps their own backpack, energy, skills and friendships.
-Playing over the internet, reverse proxies, Docker and limits are covered in [docs/HOSTING.md](docs/HOSTING.md).
+Playing over the internet, reverse proxies, Docker, limits, and the Cloudflare relay that serves the hosted page
+([relay-worker/](relay-worker/README.md)) are covered in [docs/HOSTING.md](docs/HOSTING.md).
 
 ### Controls
 
@@ -198,6 +203,7 @@ src/core/       contracts and content schemas (the source of truth)
 src/kernel/     events, stores, actions, clock, saves, input, boot, frame loop
 src/engine/     WebGL2 renderer, sprite atlas, audio synth, world model and view, UI toolkit, effects, atmosphere
 src/net/        co-op transport and replication (client)       server/   relay and production host (Node, ws)
+relay-worker/   the same relay for Cloudflare Workers, which serves co-op for the hosted page
 src/systems/    gameplay systems (farming, villagers, quests, rites, depths, fishing, ...), one folder each
 src/content/    data: items, crops, maps, villagers, dialogue, quests, sound effects, music ...
 src/art/        pixel art drawn in code (*.art.ts), the palette and the art kit
@@ -228,7 +234,8 @@ What the health check verifies (`npm run check`, which writes [docs/STATUS.md](d
 - A production build boots to the title with no console errors; a new game reaches the farm; walking, the menu,
   saving, quitting and continuing work; every shipped map loads without missing sprites or sounds; and a two-browser
   co-op session replicates what the host places.
-- The game makes no network requests outside its own address: no analytics, no accounts, no ads.
+- The game makes no network requests outside its own address, apart from the co-op relay while you host or join a
+  game: no analytics, no accounts, no ads.
 
 Known limitations:
 
@@ -237,7 +244,8 @@ Known limitations:
   slow ([docs/qa/feel.md](docs/qa/feel.md), [docs/design/integration_report.md](docs/design/integration_report.md)).
 - The `tests/qa` suites simulate whole fights and seasons against real timers and can fail on a busy machine; run
   them on their own.
-- Co-op has no accounts or passwords: anyone with your address and room code can join.
+- Co-op has no accounts or passwords: anyone with your room code can join. The hosted relay runs on a free plan
+  with a daily limit (about 15 hours of two-player rooms a day).
 - Saves live only in the browser that made them. Export them to keep a copy.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
