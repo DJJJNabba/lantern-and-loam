@@ -15,6 +15,8 @@ export interface ChannelStats {
   /** Largest single frame sent / received so far (bytes; loopback + ws connectors). */
   maxOut?: number;
   maxIn?: number;
+  /** How many of this channel's links are on a direct connection right now (direct.ts); absent = relay only. */
+  direct?: number;
 }
 
 export interface HostChannel {

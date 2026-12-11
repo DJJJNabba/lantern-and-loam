@@ -221,7 +221,11 @@ export function installCoop(game: Game, ctx: TitleCtx): CoopApi {
       if (netError) f.text(netError, a.x, y + bh + 4, { color: 'vermilion.2', wrap: a.w - 4 });
     } else {
       const host = net.mode === 'host';
-      f.text(host ? '{b}Hosting{/b}  •  share this code' : '{b}Visiting{/b}  •  room', a.x, y, { color: 'ink.0' });
+      // how the players are connected: straight to each other (src/net/direct.ts) or through the relay
+      const direct = (t?.getTransport?.() as { stats?: () => { direct?: number } } | undefined)?.stats?.().direct ?? 0;
+      const others = net.peers.length;
+      const path = !others ? '' : direct >= others ? '  •  direct connection' : direct ? `  •  ${direct} of ${others} direct` : '  •  through the relay';
+      f.text((host ? '{b}Hosting{/b}  •  share this code' : '{b}Visiting{/b}  •  room') + path, a.x, y, { color: 'ink.0' });
       y += 12;
       if (code) {
         f.text(code, a.x, y, { font: 'title', color: 'vermilion.2', scale: 2 });

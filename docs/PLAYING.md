@@ -85,9 +85,9 @@ are connected.
 **On the same network (LAN)**
 1. One person runs the game (`npm run dev`, or better `npm run build` then `npm run host`).
 2. Everyone opens the host computer's LAN address (for example `http://192.168.0.116:8080/`).
-3. The host chooses **Together → Host** on the title screen (a saved farm or a new one), or, already in a game,
+3. The host chooses **Play Together → Host** on the title screen (a saved farm or a new one), or, already in a game,
    **Menu → Together → Open to friends**. A 4-letter **room code** appears.
-4. Friends choose **Together → Join** and type the code, or open the invite link (**Copy invite**), which looks like
+4. Friends choose **Play Together → Join** and type the code, or open the invite link (**Copy invite**), which looks like
    `http://<address>:8080/?net=join&room=ABCD`.
 
 **Over the internet**
@@ -98,6 +98,11 @@ Then host and join exactly as above. Nothing about your game is stored on the re
 
 If the host leaves, the room closes and guests are returned to the title screen. Guests' progress is kept in the
 host's save and comes back when they rejoin.
+
+**Direct connection.** Once you are in a room together, the game connects the players straight to each other where
+their networks allow, which keeps the ping low wherever the relay is. The co-op page says which you have ("direct
+connection" or "through the relay"). The players of a room can then see each other's network address; untick
+**Direct connection** on the *Play Together* screen to send everything through the relay.
 
 ## 6. On a phone: install to the home screen
 

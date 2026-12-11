@@ -16,6 +16,7 @@ tools/trailer/
   audio/        score, sound design and the offline mix
   assemble.ts   verify the cuts, encode the trailer, quality control (probe, fidelity, black/freeze scan, loudness, stills)
   catch-sync.sh films c8_catch until its name card pops on frame 108 (the fight is a live simulation; see below)
+  thumbnail.ts  video thumbnail: three trailer frames, the logo and a line in the title font (thumbnail-page.ts, .html)
 ```
 
 ## Making the trailer from scratch

@@ -25,6 +25,8 @@ export interface NetStats {
   msgsOutPerSec: number;
   totalBytesIn: number;
   totalBytesOut: number;
+  /** Links on a direct player-to-player connection right now: 0 or 1 for a guest, up to the number of guests for a host. */
+  direct: number;
 }
 
 export interface CoopOptions {
@@ -157,7 +159,7 @@ export class CoopTransport implements NetTransport {
     return {
       mode: this.kernel.net.mode, room: this.room, connected: this.connected, peers: peers.length,
       ping: this.guestS ? this.guestS.rtt : peers.reduce((m, p) => Math.max(m, p.ping), 0),
-      ...this.rate.out, totalBytesIn: s.bytesIn, totalBytesOut: s.bytesOut,
+      ...this.rate.out, totalBytesIn: s.bytesIn, totalBytesOut: s.bytesOut, direct: s.direct ?? 0,
     };
   }
 

@@ -9,6 +9,13 @@ All notable changes to Lantern & Loam. Versions follow `package.json`.
   games. A protocol conformance script runs against both relays.
 - A quiet co-op link now pings the relay every 25 seconds, so a host waiting for friends is not dropped by a router
   or proxy, and a dead connection is noticed.
+- Direct connections (`src/net/direct.ts`): once a room is open the host and each guest connect straight to each
+  other with WebRTC, introduced through the relay, and fall back to it without losing a message. The co-op page
+  shows which path is in use; *Play Together → Direct connection* turns it off.
+- A build can be given several relays (`src/net/relays.ts`): hosts use the nearest, and a room code names its relay.
+  `server/Dockerfile` packages the Node relay on its own; it answers `/health` and can read the player's address
+  from a proxy header.
+- `tools/trailer/thumbnail.ts` composes the video thumbnail from trailer frames, the logo and the title font.
 
 ## 0.1.0 (2026-12-11, first public release)
 

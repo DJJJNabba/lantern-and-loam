@@ -41,6 +41,11 @@ export interface RelayOptions {
   roomIdleMs?: number;
   /** Max simultaneous sockets per remote address (default 16). */
   maxConnsPerIp?: number;
+  /**
+   * Behind a reverse proxy every socket comes from the proxy's address: name the request header that carries the
+   * real client address (`fly-client-ip`, `x-forwarded-for`) so the per-address limit counts players, not the proxy.
+   */
+  clientIpHeader?: string;
   log?: (msg: string) => void;
 }
 
@@ -109,7 +114,8 @@ export function attachRelay(server: Server, path: string = RELAY_PATH, o: RelayO
       return;
     }
     if (!originOk(req.headers.origin)) { log(`refused origin ${String(req.headers.origin)}`); reject(socket, 403, 'Forbidden'); return; }
-    const ip = req.socket.remoteAddress ?? '?';
+    const forwarded = o.clientIpHeader ? String(req.headers[o.clientIpHeader.toLowerCase()] ?? '').split(',')[0]!.trim() : '';
+    const ip = forwarded || (req.socket.remoteAddress ?? '?');
     if ((perIp.get(ip) ?? 0) >= maxPerIp) { log(`refused ${ip}: too many connections`); reject(socket, 429, 'Too Many Requests'); return; }
     wss.handleUpgrade(req, socket, head, (ws) => {
       perIp.set(ip, (perIp.get(ip) ?? 0) + 1);

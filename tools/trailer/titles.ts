@@ -11,19 +11,19 @@ import { TITLES, type Title } from './timeline';
 
 interface Glyph { frame: number; advance: number; left?: number }
 interface Metrics { lineHeight: number; baseline: number; cellW: number; cellH: number; space: number; capHeight: number; glyphs: Record<string, Glyph>; kerning?: Record<string, number> }
-interface Font { sheet: HTMLCanvasElement; m: Metrics; tinted: Map<string, HTMLCanvasElement> }
+export interface Font { sheet: HTMLCanvasElement; m: Metrics; tinted: Map<string, HTMLCanvasElement> }
 
 const W = 1920, H = 1080;
 const PAPER = '#fbf6e4', AMBER = '#fdd060', MIST = '#cfdcdc', INK = '#1a1423';
 
-function bakeOne(src: unknown, id: string): BakedSprite {
+export function bakeOne(src: unknown, id: string): BakedSprite {
   const list = (Array.isArray(src) ? src : [src]) as SpriteSource[];
   const s = list.find((x) => x.id === id) ?? list[0];
   return s.bake();
 }
 function canvas(w: number, h: number): HTMLCanvasElement { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
 
-function fontFrom(b: BakedSprite): Font {
+export function fontFrom(b: BakedSprite): Font {
   const m = (b.meta as { font: Metrics }).font;
   const sheet = canvas(b.w * b.frames.length, b.h);
   const ctx = sheet.getContext('2d')!;
@@ -50,7 +50,7 @@ function tint(f: Font, color: string): HTMLCanvasElement {
   }
   return c;
 }
-function measure(f: Font, text: string, spacing: number): number {
+export function measure(f: Font, text: string, spacing: number): number {
   let x = 0, prev = '';
   for (const ch of text) {
     const g = f.m.glyphs[ch];
@@ -60,7 +60,7 @@ function measure(f: Font, text: string, spacing: number): number {
   return x - spacing;
 }
 /** Draw a text run at integer pixel scale. (x, y) is the top-left of the cell box. Returns the width in px. */
-function run(ctx: CanvasRenderingContext2D, f: Font, text: string, x: number, y: number, scale: number, color: string, spacing: number): number {
+export function run(ctx: CanvasRenderingContext2D, f: Font, text: string, x: number, y: number, scale: number, color: string, spacing: number): number {
   const sheet = tint(f, color);
   ctx.imageSmoothingEnabled = false;
   let cx = 0, prev = '';

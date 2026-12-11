@@ -11,6 +11,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { networkInterfaces } from 'node:os';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RELAY_VERSION } from '../src/net/relay-protocol.ts';
 import { attachRelay } from './relay.ts';
 
 const MIME: Record<string, string> = {
@@ -28,7 +29,8 @@ const HASHED = /[-.][A-Za-z0-9_-]{8,}\.(js|css|bin|wasm|map)$/;
 export function startHost(opts: { port?: number; dist?: string; host?: string; origins?: string[] } = {}): Promise<{ port: number; close(): Promise<void> }> {
   const root = resolve(opts.dist ?? process.env.DIST ?? 'dist');
   const port = opts.port ?? (Number(process.env.PORT) || 8080);
-  if (!existsSync(join(root, 'index.html'))) console.warn(`[host] ${root}${sep}index.html not found - run "npm run build" first.`);
+  // RELAY_ONLY=1: a relay with no game beside it (the game is served from somewhere else, see docs/HOSTING.md §3)
+  if (!existsSync(join(root, 'index.html')) && process.env.RELAY_ONLY !== '1') console.warn(`[host] ${root}${sep}index.html not found - run "npm run build" first.`);
 
   // gzip once per file version (path + mtime), kept in memory: the whole game is a few MB
   const gz = new Map<string, { mtime: number; body: Buffer }>();
@@ -45,6 +47,13 @@ export function startHost(opts: { port?: number; dist?: string; host?: string; o
     let path = '/';
     try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname); } catch { res.writeHead(400).end('Bad request'); return; }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
+    // Liveness, and what a game build with several relays times to find the nearest one (any page may ask).
+    if (path === '/health') {
+      const body = JSON.stringify({ ok: true, service: 'lantern-and-loam-relay', protocol: RELAY_VERSION, rooms: relay.rooms().length });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
     let file = normalize(join(root, path));
     if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     if (!existsSync(file) || statSync(file).isDirectory()) {
@@ -75,7 +84,13 @@ export function startHost(opts: { port?: number; dist?: string; host?: string; o
   const server = createServer(serve);
   // RELAY_ORIGINS=https://farm.example,https://other  (optional: refuse co-op sockets from other sites)
   const origins = opts.origins ?? (process.env.RELAY_ORIGINS ? process.env.RELAY_ORIGINS.split(',').map((x) => x.trim()).filter(Boolean) : undefined);
-  const relay = attachRelay(server, '/relay', { log: (m) => console.log(`[relay] ${m}`), ...(origins?.length ? { allowedOrigins: origins } : {}) });
+  // RELAY_IP_HEADER=fly-client-ip  (behind a reverse proxy: the header that carries the player's address)
+  const ipHeader = process.env.RELAY_IP_HEADER?.trim();
+  const relay = attachRelay(server, '/relay', {
+    log: (m) => console.log(`[relay] ${m}`),
+    ...(origins?.length ? { allowedOrigins: origins } : {}),
+    ...(ipHeader ? { clientIpHeader: ipHeader } : {}),
+  });
   return new Promise((ok, fail) => {
     server.once('error', fail);
     server.listen(port, opts.host ?? '0.0.0.0', () => {

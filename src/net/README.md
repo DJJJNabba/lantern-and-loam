@@ -22,7 +22,13 @@ Systems keep using stores, actions, signals and world mutators (ARCHITECTURE §3
   In the page: `window.__game.net.getTransport().room` / `.stats()`. Debug command: `net [host|join CODE|leave|stats]`.
 - Debug params (handled by boot through host/join): `net=host`, `net=join&room=ABCD`; extras read by this module:
   `relay=ws://host:port/relay` (relay URL override), `pid=<id>` (guest player id override), `name=`.
-- Default relay URL: same origin `/relay` (mounted by the Vite plugin and by `npm run host`).
+- Default relay URL: same origin `/relay` (mounted by the Vite plugin and by `npm run host`), or the relays built in
+  with `VITE_RELAY_URL` (`relays.ts`: several relays, nearest for the host, the room code names its relay).
+- Direct connections (`direct.ts`): `directConnector(relayConnector, webrtcFactory())` wraps any Connector. After a
+  guest joins, host and guest open a WebRTC data channel (offer/answer carried on the relay as `{'~rtc': ...}`
+  objects, which sessions ignore because they are not packets) and move the link onto it; `stats().direct` counts
+  the links that made it. Off with the setting `net.direct` or `direct=0`. The header of `direct.ts` describes how
+  a link changes path without losing or reordering a message.
 - Tests: `createLoopback()` (in-memory relay) + `installCoop(game, { connect: () => loopback })`.
 
 ## What happens

@@ -40,8 +40,10 @@ full-screen like an app.
 
 **With friends:** on the title screen one of you picks **Play Together → Host** and gets a four-letter room code and an
 invite link; up to three friends pick **Play Together → Join** and type the code, or just open the link. It works from
-the same page, on any mix of computers, tablets and phones. A small free relay passes the messages between you; if
-it has reached its limit for the day, co-op waits until midnight UTC and single-player carries on.
+the same page, on any mix of computers, tablets and phones. A small free relay introduces you, and then the game
+connects the players straight to each other where their networks allow, so the ping stays low wherever you are.
+That lets the players of a room see each other's network address; untick **Direct connection** on the Play Together
+screen to keep everything on the relay.
 
 ## What is in it
 
@@ -234,8 +236,9 @@ What the health check verifies (`npm run check`, which writes [docs/STATUS.md](d
 - A production build boots to the title with no console errors; a new game reaches the farm; walking, the menu,
   saving, quitting and continuing work; every shipped map loads without missing sprites or sounds; and a two-browser
   co-op session replicates what the host places.
-- The game makes no network requests outside its own address, apart from the co-op relay while you host or join a
-  game: no analytics, no accounts, no ads.
+- The game makes no network requests outside its own address until you host or join a co-op game, which uses the
+  relay and, for direct connections, a STUN server ([docs/HOSTING.md §5](docs/HOSTING.md#5-privacy)). No analytics,
+  no accounts, no ads.
 
 Known limitations:
 
@@ -244,8 +247,11 @@ Known limitations:
   slow ([docs/qa/feel.md](docs/qa/feel.md), [docs/design/integration_report.md](docs/design/integration_report.md)).
 - The `tests/qa` suites simulate whole fights and seasons against real timers and can fail on a busy machine; run
   them on their own.
-- Co-op has no accounts or passwords: anyone with your room code can join. The hosted relay runs on a free plan
-  with a daily limit (about 15 hours of two-player rooms a day).
+- Co-op has no accounts or passwords: anyone with your room code can join, and with direct connections on (the
+  default) the players of a room can see each other's network address. Direct connections have been tested between
+  browsers on one machine and one network; how often two home networks connect directly, and what happens when
+  they cannot, is only as good as WebRTC without a TURN server: those links stay on the relay.
+- The hosted relay runs on a free plan with a daily limit, and answers some Australian connections from Singapore.
 - Saves live only in the browser that made them. Export them to keep a copy.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).

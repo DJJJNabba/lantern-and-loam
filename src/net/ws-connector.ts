@@ -3,6 +3,7 @@
  */
 import { newStats, type ChannelStats, type CloseKind, type Connector, type GuestChannel, type HostChannel } from './channel';
 import { RELAY_PATH, RELAY_VERSION, normalizeRoom, parseFrame, utf8Length, type ClientFrame, type RelayFrame } from './relay-protocol';
+import { builtInRelays, multiRelayConnector } from './relays';
 
 const OPEN_TIMEOUT_MS = 8000;
 /** A quiet link pings the relay this often: it keeps NAT mappings and proxies from dropping an idle host. */
@@ -14,11 +15,11 @@ const KEEPALIVE_FRAME = '{"t":"ping","n":0}';
 
 /**
  * A relay address baked in at build time (`VITE_RELAY_URL=wss://relay.example/relay npm run build`), for static hosts
- * such as GitHub Pages that cannot run the relay beside the game. See docs/HOSTING.md.
+ * such as GitHub Pages that cannot run the relay beside the game. See docs/HOSTING.md. A build may be given several
+ * (relays.ts); this is the first.
  */
 export function builtInRelayUrl(): string | null {
-  const v = import.meta.env?.VITE_RELAY_URL as string | undefined;
-  return typeof v === 'string' && (v.startsWith('wss://') || v.startsWith('ws://')) ? v : null;
+  return builtInRelays()[0] ?? null;
 }
 
 /** Default relay URL: the built-in one if the build has it, else same origin, `/relay` (ws:// or wss:// to match the page). */
@@ -143,7 +144,7 @@ class Link {
       const timer = setTimeout(() => reject(new Error('The co-op relay did not answer.')), OPEN_TIMEOUT_MS);
       this.onFrame = (f) => {
         if (ok(f)) { clearTimeout(timer); this.onFrame = null; resolve(f); }
-        else if (f.t === 'error') { clearTimeout(timer); this.onFrame = null; reject(new Error(f.message)); }
+        else if (f.t === 'error') { clearTimeout(timer); this.onFrame = null; reject(Object.assign(new Error(f.message), { code: f.code })); }
       };
       this.onEnd = (reason) => { clearTimeout(timer); reject(new Error(reason)); };
     });
@@ -159,6 +160,12 @@ function buffered<A extends unknown[]>(): { fn: ((...a: A) => void) | null; push
     set(fn: ((...a: A) => void) | null) { b.fn = fn; while (fn && q.length) fn(...q.shift()!); },
   };
   return b;
+}
+
+/** The connector a game uses when nothing overrides the relay: every built-in relay, or the same origin. */
+export function defaultConnector(): Connector {
+  const relays = builtInRelays();
+  return relays.length > 1 ? multiRelayConnector(relays, (u) => wsConnector(u)) : wsConnector(defaultRelayUrl());
 }
 
 export function wsConnector(url: string = defaultRelayUrl(), Ctor?: WsCtor): Connector {

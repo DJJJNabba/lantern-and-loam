@@ -1,0 +1,7 @@
+# Used with `--ignorefile server/.dockerignore`: the relay image needs five files and nothing else.
+*
+!package.json
+!package-lock.json
+!server/host.ts
+!server/relay.ts
+!src/net/relay-protocol.ts

@@ -94,6 +94,14 @@ export function togetherScreen(ctx: TitleCtx, coop: CoopApi, opening?: Opening):
       if (f.button('t.back', R(box.x + 8, by, 60, bh), 'Back', { icon: 'ui.arrow.left', disabled: joining })) ctx.go(SCREENS.main);
       const msg = err ?? status;
       if (msg) f.text(msg, box.x + 76, by + Math.floor(bh / 2) - 4, { color: err ? 'vermilion.2' : 'ink.0', wrap: box.w - 180 });
+      else if (!joining) {
+        // Direct connections (src/net/direct.ts) are the player's choice, made where they host or join.
+        const on = game.settings.get<boolean>('net.direct', true) !== false;
+        const now = f.checkbox('t.direct', R(box.x + 74, by, 116, bh), 'Direct connection', on);
+        if (now !== on) game.settings.set('net.direct', now);
+        f.text(now ? 'faster; shows your address to the room' : 'everything goes through the relay', box.x + 194, by + (bh > 16 ? 3 : 1),
+          { font: 'small', color: 'ink.1', wrap: box.w - 194 - (tab === 1 ? 104 : 10) });
+      }
       const jr = ctx.rects['t.join'] = R(box.x + box.w - 8 - 92, by, 92, bh);
       if (tab === 1 && f.button('t.join', jr, joining ? 'Joining…' : 'Join', { icon: 'ui.icon.players', disabled: joining || !checkCode(code).ok })) void join();
       if (ctx.busy) busyBanner(f, ctx.busy);

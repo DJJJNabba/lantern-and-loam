@@ -194,6 +194,18 @@ it, with no card. Setting it up takes three steps ([relay-worker/README.md](../r
 A build with a relay address uses it for every co-op connection; without one it uses `<same origin>/relay`. The
 `relay=` URL parameter overrides both.
 
+**More than one relay.** `VITE_RELAY_URL` takes a comma-separated list. A host then opens its room on whichever
+relay answers its `/health` fastest (falling back to the next if that one cannot be reached), and the first letter of
+the room code says which relay the room is on, so a guest with only the four letters finds it (`src/net/relays.ts`).
+The Node relay runs anywhere a container does: `server/Dockerfile` builds an image with nothing but the relay in
+it (`docker build -f server/Dockerfile .` from the repository root, with `server/.dockerignore`). Behind a reverse
+proxy set `RELAY_IP_HEADER` to the header that carries the player's address (`x-forwarded-for`, `fly-client-ip`),
+or the per-address connection limit counts the proxy.
+
+**Ping.** A relay adds the distance to it, twice. The hosted relay runs where Cloudflare's free plan answers a
+player's connection, which for some Australian providers is Singapore (about 125 ms each way, measured). Direct
+connections (§5) take the relay out of the path once a room is open, which is what the game does by default.
+
 What the free plan covers: two players send about 35 messages a second between them (measured), and four players
 about 130 (estimated from that, since the host sends to each guest). Cloudflare's pricing counts 20 incoming
 messages as one request and allows 100,000 requests and 13,000 GB-seconds of running time a day. That comes to
@@ -226,6 +238,16 @@ generated in the browser from code. Network traffic is limited to the game's own
 - a WebSocket to the co-op relay, opened only when you host or join a co-op game (`src/net/ws-connector.ts`):
   `<same origin>/relay`, or the relay address the build was given (`VITE_RELAY_URL`, §3), or the address in a
   `relay=` URL parameter. The relay forwards game messages between the players of a room and stores none of them.
+  A build with several relays also asks each one's `/health` once, when you host, to find the nearest.
+- **direct connections** (`src/net/direct.ts`), also only when you host or join: the players of a room connect
+  straight to each other with WebRTC, introduced through the relay, so their ping is the distance between them and
+  not the distance to a relay. Two things follow, and the game says so where you switch it on: each player's
+  browser asks a STUN server (`stun.cloudflare.com`, `stun.l.google.com`; no game data goes there) for its own
+  public address, and **the players of a room can see each other's network address**, as in most peer-to-peer
+  games. *Play Together → Direct connection* turns it off (setting `net.direct`; `direct=0` in the address does the
+  same), and then everything goes through the relay as before. When two networks will not connect directly, or the
+  connection drops, the link uses the relay and nothing is lost. `VITE_STUN_URLS` changes the STUN servers for a
+  build (empty: none, which still connects players on the same network).
 
 How this was verified (re-check with `npx vite-node tools/check.ts`, whose smoke test fails on any request that leaves
 the page's origin):
